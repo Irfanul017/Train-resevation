@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Cancel Ticket - RailBook</title>
+</head>
+<body>
+<section class="container py-4 flex-grow-1">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <div class="card rail-card mb-4">
+                <div class="card-body p-4">
+                    <h1 class="h4 fw-bold mb-1">
+                        <i class="bi bi-x-octagon-fill text-danger me-2"></i>Cancel Ticket
+                    </h1>
+                    <p class="text-muted small mb-3">Search your 10-digit PNR to view details and confirm cancellation</p>
+                    <form th:action="@{/cancel}" method="get" class="row g-2 align-items-start">
+                        <div class="col-12 col-sm-8">
+                            <label for="pnr" class="form-label visually-hidden">10-digit PNR</label>
+                            <input type="text" id="pnr" name="pnr" maxlength="10"
+                                   th:value="${pnr}" placeholder="Enter 10-digit PNR"
+                                   class="form-control"
+                                   th:classappend="${pnrError != null} ? ' is-invalid'">
+                            <div class="invalid-feedback" th:if="${pnrError != null}" th:text="${pnrError}"></div>
+                        </div>
+                        <div class="col-12 col-sm-4">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-search me-1"></i>Search
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+            <div class="alert alert-danger" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+            <div class="alert alert-warning" th:if="${notFoundMessage}" th:text="${notFoundMessage}">No booking found</div>
+
+            <div class="card rail-card overflow-hidden" th:if="${reservation != null}">
+                <div class="rail-navbar text-white p-3 px-4 d-flex justify-content-between align-items-center">
+                    <div class="fw-bold">
+                        PNR: <span th:text="${reservation.pnr}">1234567890</span>
+                    </div>
+                    <span class="badge fs-6"
+                          th:classappend="${reservation.status.name() == 'BOOKED'} ? ' bg-success' : ' bg-secondary'"
+                          th:text="${reservation.status}">BOOKED</span>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3 mb-4 bg-light rounded-3 p-3">
+                        <div class="col-6 col-md-4">
+                            <div class="text-muted small">Train</div>
+                            <div class="fw-semibold"
+                                 th:text="${reservation.train.trainNumber + ' - ' + reservation.train.trainName}">
+                                12951 - Mumbai Rajdhani Express
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <div class="text-muted small">Route</div>
+                            <div class="fw-semibold"
+                                 th:text="${reservation.sourceCode + ' → ' + reservation.destinationCode}">
+                                MMCT → NDLS
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <div class="text-muted small">Class</div>
+                            <div class="fw-semibold" th:text="${reservation.classType}">3A</div>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <div class="text-muted small">Journey Date</div>
+                            <div class="fw-semibold" th:text="${reservation.journeyDate}">2026-12-29</div>
+                        </div>
+                    </div>
+
+                    <h3 class="h6 fw-bold text-uppercase text-muted mb-2">Passengers</h3>
+                    <div class="table-responsive mb-4">
+                        <table class="table table-sm table-bordered mb-0">
+                            <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Gender</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="p, stat : ${reservation.passengers}">
+                                <td th:text="${stat.index + 1}">1</td>
+                                <td class="fw-semibold" th:text="${p.name}">Passenger</td>
+                                <td th:text="${p.age}">25</td>
+                                <td th:text="${p.gender}">Male</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="alert alert-secondary mb-0" th:if="${cancellationBlockedReason != null}"
+                         th:text="${cancellationBlockedReason}"></div>
+
+                    <form th:if="${cancellationBlockedReason == null}"
+                          th:action="@{/cancel/{pnr}(pnr=${reservation.pnr})}" method="post"
+                          class="d-flex justify-content-end gap-2">
+                        <a th:href="@{/reservations}" class="btn btn-outline-secondary">Back</a>
+                        <button type="submit" class="btn btn-danger px-4 fw-semibold">OK</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

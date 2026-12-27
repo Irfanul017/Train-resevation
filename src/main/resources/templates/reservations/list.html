@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>My Bookings - RailBook</title>
+</head>
+<body>
+<section class="container py-4 flex-grow-1">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <div>
+                    <h1 class="h4 fw-bold mb-0">
+                        <i class="bi bi-journal-check text-primary me-2"></i>My Bookings
+                    </h1>
+                    <p class="text-muted small mb-0">Your reservations, newest first</p>
+                </div>
+                <a th:href="@{/reservations/new}" class="btn btn-primary btn-sm px-3">
+                    <i class="bi bi-plus-circle me-1"></i>Book Ticket
+                </a>
+            </div>
+
+            <div class="card rail-card" th:if="${#lists.isEmpty(reservations)}">
+                <div class="card-body p-5 text-center">
+                    <div class="fs-1 text-muted mb-2"><i class="bi bi-ticket-perforated"></i></div>
+                    <h2 class="h5 fw-bold mb-1">No bookings yet</h2>
+                    <p class="text-muted mb-3">Book your first train ticket in just a few clicks.</p>
+                    <a th:href="@{/reservations/new}" class="btn btn-primary px-4">Book Your First Ticket</a>
+                </div>
+            </div>
+
+            <div class="card rail-card overflow-hidden" th:if="${!#lists.isEmpty(reservations)}">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>PNR</th>
+                            <th>Train</th>
+                            <th>Route</th>
+                            <th>Journey Date</th>
+                            <th>Class</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${reservations}">
+                            <td>
+                                <a th:href="@{/reservations/{pnr}(pnr=${r.pnr})}"
+                                   class="fw-bold text-decoration-none"
+                                   th:text="${r.pnr}">1234567890</a>
+                            </td>
+                            <td>
+                                <div class="fw-semibold" th:text="${r.train.trainNumber}">12951</div>
+                                <div class="small text-muted" th:text="${r.train.trainName}">Mumbai Rajdhani Express</div>
+                            </td>
+                            <td>
+                                <span class="route-chip" th:text="${r.sourceCode + ' → ' + r.destinationCode}">MMCT → NDLS</span>
+                            </td>
+                            <td th:text="${r.journeyDate}">2026-12-29</td>
+                            <td><span class="badge bg-light text-dark border" th:text="${r.classType}">3A</span></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${r.status.name() == 'BOOKED'} ? ' bg-success' : ' bg-secondary'"
+                                      th:text="${r.status}">BOOKED</span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a th:href="@{/reservations/{pnr}(pnr=${r.pnr})}"
+                                       class="btn btn-outline-primary btn-sm">Details</a>
+                                    <a th:if="${r.status.name() == 'BOOKED'}"
+                                       th:href="@{/cancel(pnr=${r.pnr})}"
+                                       class="btn btn-outline-danger btn-sm">Cancel</a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Booking Confirmation - RailBook</title>
+</head>
+<body>
+<section class="container py-4 flex-grow-1">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <div class="card rail-card" th:if="${reservation == null}">
+                <div class="card-body p-5 text-center">
+                    <div class="fs-1 text-muted mb-2"><i class="bi bi-search"></i></div>
+                    <h1 class="h4 fw-bold mb-2">No booking found</h1>
+                    <p class="text-muted mb-4">The requested PNR does not exist or does not belong to your account.</p>
+                    <a th:href="@{/}" class="btn btn-primary px-4">Back to Home</a>
+                </div>
+            </div>
+
+            <div class="card rail-card overflow-hidden" th:if="${reservation != null}">
+                <div class="rail-navbar text-white p-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <div class="small text-uppercase opacity-75">Electronic Reservation Slip</div>
+                        <div class="fs-5 fw-bold">
+                            PNR: <span th:text="${reservation.pnr}">1234567890</span>
+                        </div>
+                    </div>
+                    <span class="badge fs-6 px-3 py-2"
+                          th:classappend="${reservation.status.name() == 'BOOKED'} ? ' bg-success' : ' bg-secondary'"
+                          th:text="${reservation.status}">BOOKED</span>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="row align-items-center text-center text-md-start g-3 mb-3">
+                        <div class="col-5 col-md-4">
+                            <div class="text-muted small">FROM</div>
+                            <div class="station-code-lg" th:text="${reservation.sourceCode}">MMCT</div>
+                        </div>
+                        <div class="col-2 col-md-4 text-center text-primary">
+                            <i class="bi bi-train-front fs-4"></i>
+                            <div class="small text-muted" th:text="${reservation.train.trainNumber}">12951</div>
+                        </div>
+                        <div class="col-5 col-md-4 text-md-end">
+                            <div class="text-muted small">TO</div>
+                            <div class="station-code-lg" th:text="${reservation.destinationCode}">NDLS</div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 bg-light rounded-3 p-3 mb-3">
+                        <div class="col-12 col-md-5">
+                            <div class="text-muted small">Train Name</div>
+                            <div class="fw-semibold"
+                                 th:text="${reservation.train.trainNumber + ' - ' + reservation.train.trainName}">
+                                12951 - Mumbai Rajdhani Express
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="text-muted small">Journey Date</div>
+                            <div class="fw-semibold" th:text="${reservation.journeyDate}">2026-12-29</div>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <div class="text-muted small">Class</div>
+                            <div class="fw-semibold" th:text="${reservation.classType}">3A</div>
+                        </div>
+                        <div class="col-12 col-md-2" th:if="${reservation.cancelledAt != null}">
+                            <div class="text-muted small">Cancelled</div>
+                            <div class="small fw-semibold" th:text="${#temporals.format(reservation.cancelledAt, 'dd MMM HH:mm')}"></div>
+                        </div>
+                    </div>
+
+                    <div class="ticket-divider"></div>
+
+                    <h2 class="h6 fw-bold text-uppercase text-muted mb-2">Passenger Details</h2>
+                    <div class="table-responsive mb-4">
+                        <table class="table table-sm table-bordered align-middle mb-0">
+                            <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Gender</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="p, stat : ${reservation.passengers}">
+                                <td th:text="${stat.index + 1}">1</td>
+                                <td class="fw-semibold" th:text="${p.name}">Passenger</td>
+                                <td th:text="${p.age}">25</td>
+                                <td th:text="${p.gender}">Male</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 no-print">
+                        <a th:href="@{/reservations/new}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-1"></i>Book Another Ticket
+                        </a>
+                        <a th:href="@{/reservations}" class="btn btn-outline-primary">
+                            <i class="bi bi-journal-check me-1"></i>My Bookings
+                        </a>
+                        <button type="button" onclick="window.print()" class="btn btn-outline-secondary ms-auto">
+                            <i class="bi bi-printer me-1"></i>Print Ticket
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,6 @@
+train_number,train_name,source_code,source_name,destination_code,destination_name,running_days
+12951,Mumbai Rajdhani Express,MMCT,Mumbai Central,NDLS,New Delhi,1111111
+12301,Howrah Rajdhani Express,HWH,Howrah Jn,NDLS,New Delhi,1111101
+12002,Bhopal Shatabdi Express,NDLS,New Delhi,RKMP,Rani Kamalapati,1111111
+12627,Karnataka Express,SBC,KSR Bengaluru,NDLS,New Delhi,1111111
+11077,Jhelum Express,PUNE,Pune Jn,JAT,Jammu Tawi,1111111

@@ -1,0 +1,26 @@
+train_number,sequence,station_code,station_name,arrival_time,departure_time,journey_day
+12951,1,MMCT,Mumbai Central,,17:00,1
+12951,2,ST,Surat,19:43,19:48,1
+12951,3,BRC,Vadodara Jn,21:16,21:26,1
+12951,4,KOTA,Kota Jn,03:15,03:25,2
+12951,5,NDLS,New Delhi,08:32,,2
+12301,1,HWH,Howrah Jn,,16:50,1
+12301,2,DHN,Dhanbad Jn,19:53,19:58,1
+12301,3,GAYA,Gaya Jn,22:25,22:28,1
+12301,4,CNB,Kanpur Central,04:50,04:55,2
+12301,5,NDLS,New Delhi,10:05,,2
+12002,1,NDLS,New Delhi,,06:00,1
+12002,2,AGC,Agra Cantt,07:50,07:55,1
+12002,3,GWL,Gwalior Jn,09:12,09:15,1
+12002,4,VGLJ,Virangana Lakshmibai Jhansi,10:35,10:40,1
+12002,5,RKMP,Rani Kamalapati,14:25,,1
+12627,1,SBC,KSR Bengaluru,,19:20,1
+12627,2,GTL,Guntakal Jn,01:05,01:10,2
+12627,3,SC,Secunderabad Jn,06:40,06:50,2
+12627,4,NGP,Nagpur Jn,15:10,15:15,2
+12627,5,NDLS,New Delhi,09:00,,3
+11077,1,PUNE,Pune Jn,,17:20,1
+11077,2,MMR,Manmad Jn,23:10,23:15,1
+11077,3,BPL,Bhopal Jn,09:05,09:15,2
+11077,4,NDLS,New Delhi,21:20,21:35,2
+11077,5,JAT,Jammu Tawi,10:10,,3

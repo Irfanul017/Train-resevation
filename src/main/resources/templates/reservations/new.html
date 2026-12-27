@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Book Ticket - RailBook</title>
+</head>
+<body>
+<section class="container py-4 flex-grow-1">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-9">
+            <div class="card rail-card">
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                        <div>
+                            <h1 class="h4 fw-bold mb-1">
+                                <i class="bi bi-ticket-perforated-fill text-primary me-2"></i>Book Train Ticket
+                            </h1>
+                            <p class="text-muted small mb-0">Enter a 5-digit train number to load stations and running days</p>
+                        </div>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
+                            Up to 4 passengers
+                        </span>
+                    </div>
+
+                    <div class="alert alert-warning" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+                    <form id="bookingForm" th:action="@{/reservations}" th:object="${bookingRequest}" method="post" novalidate>
+                        <input type="hidden" name="formToken" th:value="${formToken}">
+
+                        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                            <div th:each="err : ${#fields.globalErrors()}" th:text="${err}"></div>
+                        </div>
+
+                        <!-- Step 1: Train Selection -->
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <span class="rail-step-badge">1</span>
+                                <h2 class="h6 fw-bold mb-0 text-uppercase text-muted">Select Train</h2>
+                            </div>
+
+                            <div class="row g-3 mb-2">
+                                <div class="col-12 col-md-4">
+                                    <label for="trainNumber" class="form-label fw-semibold">Train Number</label>
+                                    <input type="text" id="trainNumber" th:field="*{trainNumber}" maxlength="5"
+                                           placeholder="e.g. 12951" required class="form-control"
+                                           th:classappend="${#fields.hasErrors('trainNumber')} ? ' is-invalid'">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('trainNumber')}"
+                                         th:errors="*{trainNumber}"></div>
+                                    <div id="trainLookupError" class="text-danger small mt-1 d-none"></div>
+                                </div>
+
+                                <div class="col-12 col-md-8">
+                                    <label for="trainName" class="form-label fw-semibold">Train Name</label>
+                                    <input type="text" id="trainName" class="form-control bg-light fw-semibold" readonly
+                                           th:value="${trainName}" placeholder="Auto-filled from train number">
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap align-items-center gap-1 mb-3">
+                                <span class="text-muted small me-1">Popular trains:</span>
+                                <button type="button" class="btn btn-outline-primary btn-sm quick-train-btn" data-train="12951">12951 Mumbai Rajdhani</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm quick-train-btn" data-train="12301">12301 Howrah Rajdhani</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm quick-train-btn" data-train="12002">12002 Bhopal Shatabdi</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm quick-train-btn" data-train="12627">12627 Karnataka Exp</button>
+                                <button type="button" class="btn btn-outline-primary btn-sm quick-train-btn" data-train="11077">11077 Jhelum Exp</button>
+                            </div>
+
+                            <div id="trainMetaBox" class="p-3 rounded-3 bg-light border d-none">
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                    <span class="small fw-semibold text-muted">Running Days:</span>
+                                    <div id="runningDaysBar" class="d-flex flex-wrap gap-1"></div>
+                                </div>
+                                <div class="small fw-semibold text-muted mb-1">Route Stops:</div>
+                                <div id="routeStopsBar" class="d-flex flex-wrap align-items-center gap-1"></div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Route, Class & Date -->
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <span class="rail-step-badge">2</span>
+                                <h2 class="h6 fw-bold mb-0 text-uppercase text-muted">Journey Details</h2>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-12 col-md-6">
+                                    <label for="sourceCode" class="form-label fw-semibold">Boarding Station (From)</label>
+                                    <select id="sourceCode" th:field="*{sourceCode}" required class="form-select"
+                                            th:attr="data-selected=*{sourceCode}"
+                                            th:classappend="${#fields.hasErrors('sourceCode')} ? ' is-invalid'">
+                                        <option value="">-- Select Source --</option>
+                                        <option th:each="stop : ${stops}"
+                                                th:value="${stop.stationCode}"
+                                                th:text="${stop.stationCode + ' - ' + stop.stationName}">
+                                        </option>
+                                    </select>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('sourceCode')}"
+                                         th:errors="*{sourceCode}"></div>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label for="destinationCode" class="form-label fw-semibold">Destination Station (To)</label>
+                                    <select id="destinationCode" th:field="*{destinationCode}" required class="form-select"
+                                            th:attr="data-selected=*{destinationCode}"
+                                            th:classappend="${#fields.hasErrors('destinationCode')} ? ' is-invalid'">
+                                        <option value="">-- Select Destination --</option>
+                                        <option th:each="stop : ${stops}"
+                                                th:value="${stop.stationCode}"
+                                                th:text="${stop.stationCode + ' - ' + stop.stationName}">
+                                        </option>
+                                    </select>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('destinationCode')}"
+                                         th:errors="*{destinationCode}"></div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6">
+                                    <label for="classType" class="form-label fw-semibold">Travel Class</label>
+                                    <select id="classType" th:field="*{classType}" required class="form-select"
+                                            th:classappend="${#fields.hasErrors('classType')} ? ' is-invalid'">
+                                        <option value="">-- Select Class --</option>
+                                        <option value="SL">SL - Sleeper</option>
+                                        <option value="3A">3A - AC 3 Tier</option>
+                                        <option value="2A">2A - AC 2 Tier</option>
+                                        <option value="1A">1A - AC First Class</option>
+                                        <option value="CC">CC - AC Chair Car</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('classType')}"
+                                         th:errors="*{classType}"></div>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <label for="journeyDate" class="form-label fw-semibold">Journey Date</label>
+                                    <input type="date" id="journeyDate" th:field="*{journeyDate}" required
+                                           th:attr="min=${minJourneyDate}, max=${maxJourneyDate}"
+                                           class="form-control"
+                                           th:classappend="${#fields.hasErrors('journeyDate')} ? ' is-invalid'">
+                                    <div class="form-text">Today up to 60 days ahead.</div>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('journeyDate')}"
+                                         th:errors="*{journeyDate}"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Passengers -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="rail-step-badge">3</span>
+                                    <h2 class="h6 fw-bold mb-0 text-uppercase text-muted">Passenger Details (1 to 4)</h2>
+                                </div>
+                                <button type="button" id="addPassengerBtn" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                                    <i class="bi bi-person-plus me-1"></i>Add Passenger
+                                </button>
+                            </div>
+
+                            <div class="text-danger small mb-2" th:if="${#fields.hasErrors('passengers')}"
+                                 th:errors="*{passengers}"></div>
+
+                            <div id="passengersContainer" class="d-flex flex-column gap-3">
+                                <div class="passenger-row border rounded-3 p-3 bg-light"
+                                     th:each="p, stat : *{passengers}">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="fw-semibold text-primary passenger-label"
+                                              th:text="${'Passenger ' + (stat.index + 1)}">Passenger 1</span>
+                                        <button type="button" class="btn btn-outline-danger btn-sm remove-passenger-btn">
+                                            Remove
+                                        </button>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-12 col-md-6">
+                                            <label class="form-label small fw-semibold">Full Name</label>
+                                            <input type="text" maxlength="100" required
+                                                   pattern="[A-Za-z ]+" title="Letters and spaces only"
+                                                   placeholder="Letters and spaces only"
+                                                   class="form-control passenger-name"
+                                                   th:field="*{passengers[__${stat.index}__].name}"
+                                                   th:classappend="${#fields.hasErrors('passengers[' + stat.index + '].name')} ? ' is-invalid'">
+                                            <div class="invalid-feedback"
+                                                 th:if="${#fields.hasErrors('passengers[' + stat.index + '].name')}"
+                                                 th:errors="*{passengers[__${stat.index}__].name}"></div>
+                                        </div>
+                                        <div class="col-6 col-md-3">
+                                            <label class="form-label small fw-semibold">Age</label>
+                                            <input type="number" min="1" max="120" step="1" required placeholder="1-120"
+                                                   class="form-control passenger-age"
+                                                   th:field="*{passengers[__${stat.index}__].age}"
+                                                   th:classappend="${#fields.hasErrors('passengers[' + stat.index + '].age')} ? ' is-invalid'">
+                                            <div class="invalid-feedback"
+                                                 th:if="${#fields.hasErrors('passengers[' + stat.index + '].age')}"
+                                                 th:errors="*{passengers[__${stat.index}__].age}"></div>
+                                        </div>
+                                        <div class="col-6 col-md-3">
+                                            <label class="form-label small fw-semibold">Gender</label>
+                                            <select required class="form-select passenger-gender"
+                                                    th:field="*{passengers[__${stat.index}__].gender}"
+                                                    th:classappend="${#fields.hasErrors('passengers[' + stat.index + '].gender')} ? ' is-invalid'">
+                                                <option value="">-- Select --</option>
+                                                <option value="Male">Male</option>
+                                                <option value="Female">Female</option>
+                                                <option value="Other">Other</option>
+                                            </select>
+                                            <div class="invalid-feedback"
+                                                 th:if="${#fields.hasErrors('passengers[' + stat.index + '].gender')}"
+                                                 th:errors="*{passengers[__${stat.index}__].gender}"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                            <a th:href="@{/}" class="btn btn-outline-secondary px-4">Cancel</a>
+                            <button type="submit" id="insertBtn" class="btn btn-primary px-5 fw-semibold">Insert</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const trainNumberInput = document.getElementById('trainNumber');
+            const trainNameInput = document.getElementById('trainName');
+            const trainLookupError = document.getElementById('trainLookupError');
+            const trainMetaBox = document.getElementById('trainMetaBox');
+            const runningDaysBar = document.getElementById('runningDaysBar');
+            const routeStopsBar = document.getElementById('routeStopsBar');
+            const sourceSelect = document.getElementById('sourceCode');
+            const destinationSelect = document.getElementById('destinationCode');
+            const container = document.getElementById('passengersContainer');
+            const addBtn = document.getElementById('addPassengerBtn');
+            const form = document.getElementById('bookingForm');
+            const insertBtn = document.getElementById('insertBtn');
+
+            function populateStationDropdown(selectEl, stops, placeholder, selectedValue) {
+                selectEl.innerHTML = '';
+                const defaultOpt = document.createElement('option');
+                defaultOpt.value = '';
+                defaultOpt.textContent = placeholder;
+                selectEl.appendChild(defaultOpt);
+
+                stops.forEach(stop => {
+                    const opt = document.createElement('option');
+                    opt.value = stop.stationCode;
+                    const timeInfo = stop.departureTime
+                        ? ' (Dep ' + stop.departureTime.slice(0, 5) + ')'
+                        : (stop.arrivalTime ? ' (Arr ' + stop.arrivalTime.slice(0, 5) + ')' : '');
+                    opt.textContent = stop.stationCode + ' - ' + stop.stationName + timeInfo;
+                    if (selectedValue && selectedValue === stop.stationCode) {
+                        opt.selected = true;
+                    }
+                    selectEl.appendChild(opt);
+                });
+            }
+
+            function renderTrainMeta(data) {
+                runningDaysBar.innerHTML = '';
+                const days = data.runningDays || '0000000';
+                DAY_LABELS.forEach((label, idx) => {
+                    const pill = document.createElement('span');
+                    const runs = days[idx] === '1';
+                    pill.className = 'day-pill ' + (runs ? 'day-pill-on' : 'day-pill-off');
+                    pill.textContent = label;
+                    runningDaysBar.appendChild(pill);
+                });
+
+                routeStopsBar.innerHTML = '';
+                (data.stops || []).forEach((stop, idx) => {
+                    if (idx > 0) {
+                        const arrow = document.createElement('span');
+                        arrow.className = 'text-muted small';
+                        arrow.innerHTML = '&rarr;';
+                        routeStopsBar.appendChild(arrow);
+                    }
+                    const chip = document.createElement('span');
+                    chip.className = 'route-chip';
+                    const timeStr = stop.departureTime ? stop.departureTime.slice(0, 5)
+                        : (stop.arrivalTime ? stop.arrivalTime.slice(0, 5) : '');
+                    chip.textContent = stop.stationCode + (timeStr ? ' (' + timeStr + ')' : '');
+                    routeStopsBar.appendChild(chip);
+                });
+
+                trainMetaBox.classList.remove('d-none');
+            }
+
+            async function lookupTrain(trainNumber) {
+                trainLookupError.classList.add('d-none');
+                trainLookupError.textContent = '';
+
+                if (!/^\d{5}$/.test(trainNumber)) {
+                    trainNameInput.value = '';
+                    trainMetaBox.classList.add('d-none');
+                    populateStationDropdown(sourceSelect, [], '-- Select Source --', '');
+                    populateStationDropdown(destinationSelect, [], '-- Select Destination --', '');
+                    return;
+                }
+
+                try {
+                    const resp = await fetch('/api/trains/' + encodeURIComponent(trainNumber));
+                    if (!resp.ok) {
+                        trainNameInput.value = '';
+                        trainMetaBox.classList.add('d-none');
+                        populateStationDropdown(sourceSelect, [], '-- Select Source --', '');
+                        populateStationDropdown(destinationSelect, [], '-- Select Destination --', '');
+                        trainLookupError.textContent = 'Train not found.';
+                        trainLookupError.classList.remove('d-none');
+                        return;
+                    }
+                    const data = await resp.json();
+                    trainNameInput.value = data.trainName || '';
+                    const selectedSrc = sourceSelect.value || sourceSelect.getAttribute('data-selected') || '';
+                    const selectedDst = destinationSelect.value || destinationSelect.getAttribute('data-selected') || '';
+                    populateStationDropdown(sourceSelect, data.stops || [], '-- Select Source --', selectedSrc);
+                    populateStationDropdown(destinationSelect, data.stops || [], '-- Select Destination --', selectedDst);
+                    renderTrainMeta(data);
+                } catch (e) {
+                    trainLookupError.textContent = 'Unable to look up train right now.';
+                    trainLookupError.classList.remove('d-none');
+                }
+            }
+
+            trainNumberInput.addEventListener('input', function () {
+                const val = trainNumberInput.value.trim();
+                if (val.length === 5) {
+                    lookupTrain(val);
+                } else {
+                    trainNameInput.value = '';
+                    trainMetaBox.classList.add('d-none');
+                    trainLookupError.classList.add('d-none');
+                }
+            });
+
+            document.querySelectorAll('.quick-train-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    trainNumberInput.value = btn.dataset.train;
+                    lookupTrain(btn.dataset.train);
+                });
+            });
+
+            function updatePassengerRows() {
+                const rows = container.querySelectorAll('.passenger-row');
+                rows.forEach((row, index) => {
+                    row.querySelector('.passenger-label').textContent = 'Passenger ' + (index + 1);
+                    const nameEl = row.querySelector('.passenger-name');
+                    const ageEl = row.querySelector('.passenger-age');
+                    const genderEl = row.querySelector('.passenger-gender');
+                    nameEl.name = 'passengers[' + index + '].name';
+                    ageEl.name = 'passengers[' + index + '].age';
+                    genderEl.name = 'passengers[' + index + '].gender';
+
+                    const removeBtn = row.querySelector('.remove-passenger-btn');
+                    removeBtn.disabled = rows.length <= 1;
+                });
+                addBtn.disabled = rows.length >= 4;
+            }
+
+            addBtn.addEventListener('click', function () {
+                const rows = container.querySelectorAll('.passenger-row');
+                if (rows.length >= 4) return;
+                const clone = rows[0].cloneNode(true);
+                clone.querySelectorAll('input, select').forEach(el => {
+                    el.value = '';
+                    el.classList.remove('is-invalid');
+                });
+                clone.querySelectorAll('.invalid-feedback').forEach(el => el.remove());
+                container.appendChild(clone);
+                updatePassengerRows();
+            });
+
+            container.addEventListener('click', function (e) {
+                if (e.target.classList.contains('remove-passenger-btn')) {
+                    const rows = container.querySelectorAll('.passenger-row');
+                    if (rows.length > 1) {
+                        e.target.closest('.passenger-row').remove();
+                        updatePassengerRows();
+                    }
+                }
+            });
+
+            form.addEventListener('submit', function () {
+                insertBtn.disabled = true;
+            });
+
+            updatePassengerRows();
+            if (/^\d{5}$/.test(trainNumberInput.value.trim())) {
+                lookupTrain(trainNumberInput.value.trim());
+            }
+        })();
+    </script>
+</section>
+</body>
+</html>
